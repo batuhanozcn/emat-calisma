@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMAT Çalışma</title>
+<!-- KaTeX: formüller sonraki konu anlatımlarında kullanılacak (internet yoksa düz metin kalır) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bg:#f5f6fa; --panel:#fff; --ink:#1c2230; --muted:#667085; --line:#e4e7ee;
+  --brand:#3b5bdb; --brand-soft:#e7ecff; --ok:#2f9e44; --ok-soft:#e6f6ea;
+  --warn:#e67700; --warn-soft:#fff1de; --slide:#7048e8; --slide-soft:#efe9ff;
+  --book:#0b7285; --book-soft:#e0f4f8; --shadow:0 1px 3px rgba(16,24,40,.08),0 4px 14px rgba(16,24,40,.05);
+}
+[data-theme=dark]{
+  --bg:#12151c; --panel:#1a1f2b; --ink:#e8ebf2; --muted:#98a2b3; --line:#2a3141;
+  --brand:#7c97ff; --brand-soft:#232c52; --ok:#51cf66; --ok-soft:#1b2f22;
+  --warn:#ffa94d; --warn-soft:#38291a; --slide:#b197fc; --slide-soft:#2c2547;
+  --book:#3bc9db; --book-soft:#17323a; --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.55 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+main{min-width:0}
+.snote,.qtext{overflow-wrap:anywhere}
+.katex-display{overflow-x:auto;overflow-y:hidden}
+aside{position:sticky;top:0;height:100vh;background:var(--panel);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:6px}
+.logo{font-weight:800;font-size:20px;letter-spacing:.3px}
+.logo small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:2px}
+nav{margin-top:18px;display:flex;flex-direction:column;gap:4px}
+nav button{all:unset;cursor:pointer;padding:10px 12px;border-radius:10px;display:flex;gap:10px;align-items:center;color:var(--muted);font-weight:600}
+nav button:hover{background:var(--bg)}
+nav button.on{background:var(--brand-soft);color:var(--brand)}
+nav .cnt{margin-left:auto;font-size:12px;background:var(--bg);padding:1px 8px;border-radius:99px}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.mini{font-size:12px;color:var(--muted)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--ok));width:0;transition:width .4s}
+.ghost{all:unset;cursor:pointer;font-size:13px;color:var(--muted);padding:6px 10px;border:1px solid var(--line);border-radius:8px;text-align:center}
+.ghost:hover{color:var(--ink)}
+main{padding:30px 38px 80px;max-width:1100px;width:100%}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 22px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.tools input{flex:1;min-width:220px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
+.chip{all:unset;cursor:pointer;padding:8px 14px;border:1px solid var(--line);border-radius:99px;font-size:13px;font-weight:600;color:var(--muted);background:var(--panel)}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-bottom:18px}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.tag.s{background:var(--slide-soft);color:var(--slide)}
+.tag.b{background:var(--book-soft);color:var(--book)}
+.tag.w{background:var(--warn-soft);color:var(--warn)}
+.tag.o{background:var(--ok-soft);color:var(--ok)}
+.chapter{margin-bottom:18px;overflow:hidden}
+.chead{display:flex;align-items:center;gap:14px;padding:16px 20px;cursor:pointer;user-select:none}
+.num{width:42px;height:42px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.chapter.future .num{background:var(--muted)}
+.ctitle{font-weight:700;font-size:17px}
+.cmeta{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.cprog{margin-left:auto;text-align:right;min-width:90px;font-size:12px;color:var(--muted)}
+.cprog .bar{margin-top:5px}
+.caret{transition:transform .2s;color:var(--muted)}
+.chapter.closed .caret{transform:rotate(-90deg)}
+.chapter.closed .cbody{display:none}
+.cbody{border-top:1px solid var(--line);padding:6px 10px 12px}
+.group{margin:10px 8px 2px;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.topic{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:start;padding:9px 10px;border-radius:10px}
+.topic:hover{background:var(--bg)}
+.topic input{width:18px;height:18px;margin-top:3px;accent-color:var(--ok);cursor:pointer}
+.tname{font-weight:600}
+.topic.done .tname{color:var(--muted);text-decoration:line-through}
+.subs{margin:3px 0 0;padding-left:18px;color:var(--muted);font-size:13.5px}
+.subs li{margin:1px 0}
+.refs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.note{margin:10px 12px 4px;padding:10px 14px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:13.5px}
+.empty{padding:50px 24px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 16px;padding:18px 22px;font-size:14px}
+.kv dt{color:var(--muted);font-weight:600}.kv dd{margin:0}
+.hidden{display:none!important}
+/* ===== Kareli çalışma kâğıdı ===== */
+.sheet{background:#fff;color:#14181f;border:1px solid #cfd6df;border-radius:8px;margin:0 0 20px;overflow:hidden;font-family:Georgia,"Times New Roman",serif;box-shadow:var(--shadow);break-inside:avoid}
+.sh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 20px 0}
+.sh h3{margin:0;font-size:17px;font-weight:700}
+.sh .qn{font:700 14px "Segoe UI",sans-serif;background:#3b5bdb;color:#fff;border-radius:6px;padding:2px 9px}
+.sh .tag{font-family:"Segoe UI",sans-serif}
+.sh .tools-r{margin-left:auto;display:flex;gap:8px;align-items:center;font:13px "Segoe UI",sans-serif}
+.sbtn{all:unset;cursor:pointer;font:600 12.5px "Segoe UI",sans-serif;padding:5px 11px;border-radius:8px;background:#e7ecff;color:#3b5bdb}
+.sbtn:hover{background:#d5deff}
+.snote,.qtext{padding:8px 20px 14px;font-size:15.5px;line-height:1.65}
+.qtext{font-size:17px;line-height:2}
+.qtext .katex{font-size:1.15em}
+.qtext .opt{display:inline-block;min-width:2.2em;color:#3b5bdb;font-family:"Segoe UI",sans-serif}
+.snote p{margin:6px 0}.snote ul{margin:6px 0;padding-left:20px}.snote li{margin:3px 0}
+.mt{border-collapse:collapse;margin:8px 0;font-size:14.5px;width:100%}
+.mt th,.mt td{border:1px solid #d5dce6;padding:5px 9px;text-align:left}
+.mt th{background:#f1f4f9}
+.ozs{margin:0 0 26px}.ozs .ls.part{margin:0;border-radius:12px 12px 0 0;border-bottom:none}
+.ozlbl{font:700 12px "Segoe UI",sans-serif;color:var(--muted);margin:0;padding:6px 12px;background:#f1f4f9;border:1px solid #cfd7ea;border-top:none}
+.ozgrid{border:1px solid #cfd7ea;border-top:1px solid #c3ccd8;border-radius:0 0 12px 12px}
+.grid{--h:5;min-height:calc(var(--h)*10mm);background-color:#fff;
+  background-image:linear-gradient(#dde3ea 1px,transparent 1px),linear-gradient(90deg,#dde3ea 1px,transparent 1px);
+  background-size:7mm 7mm;border-top:1px solid #c3ccd8;position:relative}
+.sol{display:none;padding:8px 20px 12px;font:15px/7mm "Segoe Print","Bradley Hand","Segoe UI",sans-serif;color:#1d3a99;background:rgba(255,255,255,.55)}
+.sheet.open .sol{display:block}
+.sheet.open .sbtn.show{background:#fff1de;color:#e67700}
+.gh{margin:26px 0 12px;font-size:13px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.chip.pdf{background:var(--brand);color:#fff;border-color:var(--brand)}
+.tag.ex{background:#ffe3e3;color:#c92a2a}
+.tag.star{background:#fff3bf;color:#e67700}
+.sh .qn.starq{background:#f08c00}
+.sh .qn.exq{background:#c92a2a}
+.sheet.isstar{border-left:4px solid #f59f00}
+.sheet.isex{border-left:4px solid #e03131}
+.solved-lbl{display:flex;gap:5px;align-items:center;cursor:pointer;color:#555}
+.solved-lbl input{accent-color:#2f9e44}
+/* sol menü dalı */
+.branch{display:flex;flex-direction:column}
+.bsub{display:flex;flex-direction:column;margin:2px 0 6px}
+.bsub button{padding:6px 12px 6px 38px;font-size:13.5px}
+nav .bhead .cnt{font-size:11px}
+/* konu anlatımı: aralarda kare yok, tek akış */
+h2.part{font-size:20px;margin:26px 0 10px;scroll-margin-top:14px}
+.doc{padding:6px 0;box-shadow:var(--shadow)}
+.ls{padding:14px 0 6px;border-bottom:1px dashed #d5dce6}
+.ls:last-child{border-bottom:none}
+.grph{margin:34px 0 4px;padding:0 4px 6px;font:700 22px "Segoe UI",sans-serif;color:#1f2a44;border-bottom:3px solid #3b5bdb}
+.ls.part{margin:22px 0;padding:0 0 12px;border:1px solid #cfd7ea;border-radius:12px;background:#fff;overflow:hidden}
+.ls.part .sh2{background:#eef2ff;padding:14px 22px;margin-bottom:10px;border-bottom:1px solid #cfd7ea}
+.ls.part .sh2 h3{font-size:19px}
+.ls.part .snote{padding:0 8px}
+.pn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#3b5bdb;color:#fff;font:700 16px "Segoe UI",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* formül satırları: solda etiket, sağda belirgin formül kutusu */
+.snote .lead{margin:4px 0 10px;color:#3a4458;font-size:15px}
+.frows{display:grid;grid-template-columns:minmax(130px,210px) minmax(0,1fr);margin:4px 0 6px;border-top:1px solid #e3e8f0}
+.fl,.fb{border-bottom:1px solid #e3e8f0}
+.fl{display:flex;align-items:center;padding:10px 12px 10px 2px;font:600 13.5px "Segoe UI",sans-serif;color:#5a6680}
+.fb{padding:2px 4px;overflow-x:auto;overflow-y:hidden}
+.fb .der{margin:4px 0 2px;padding:0;font:16px/1.7 "Segoe UI",sans-serif;color:inherit}
+.fb .der b{color:inherit}
+.fb .der .katex{font-size:1.15em}
+.fb .katex-display{margin:.5em 0;font-size:1.18em;text-align:left}
+.fb .katex-display>.katex{text-align:left}
+@media(max-width:700px){.frows{grid-template-columns:minmax(0,1fr)}.fl{border-bottom:none;padding:10px 2px 0}}
+/* Vektör Analizi: geniş, ferah konu anlatımı (başlık üstte, formül altta kutulu) */
+#lessonList3 .frows,#lessonList4 .frows{display:block;border-top:none;margin:10px 0}
+#lessonList3 .fl,#lessonList4 .fl{display:block;border-bottom:none;padding:26px 2px 4px;font:700 16px "Segoe UI",sans-serif;color:#1f2d4d}
+#lessonList3 .fb,#lessonList4 .fb{display:block;border-bottom:1px dashed #d5dbe7;padding:6px 4px 26px;overflow-x:auto}
+#lessonList3 .fb .der,#lessonList4 .fb .der{margin:2px 0 10px;font:15px/1.8 "Segoe UI",sans-serif;color:#4a556d}
+#lessonList3 .fb .katex-display,#lessonList4 .fb .katex-display{margin:18px 0 6px;font-size:1.25em;text-align:center;padding:16px 12px;border:1px solid #1f2d4d;border-radius:3px;background:#fcfcfe}
+#lessonList3 .fb .katex-display>.katex{text-align:center}
+#lessonList4 .fb .der .katex-display{margin:8px 0;font-size:1.12em;text-align:left;padding:2px 0 2px 18px;border:0;border-left:3px solid #c9d3ea;border-radius:0;background:none}
+#lessonList4 .fb .der .katex-display>.katex{text-align:left}
+#lessonList4{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;font-feature-settings:"kern","liga"}
+#lessonList4 .lead{font-size:16.5px;line-height:1.85;color:#26324d;background:#f5f7fc;border-left:4px solid #3b5bdb;padding:12px 16px;border-radius:0 8px 8px 0;margin:6px 0 14px}
+#lessonList4 .fl{font:700 17.5px/1.4 "Segoe UI Variable Display","Segoe UI",sans-serif;color:#1b2a52;letter-spacing:.1px;padding:30px 2px 6px 12px;border-left:4px solid #3b5bdb;margin-top:6px}
+#lessonList4 .fb .der{font:16.5px/1.9 "Segoe UI Variable Text","Segoe UI",sans-serif;color:#2b3652;letter-spacing:.1px}
+#lessonList4 .fb .der b{color:#14213f;font-weight:650}
+#lessonList4 .fb .der .katex{font-size:1.12em}
+#lessonList4 .fb figure.fig{margin:10px auto 14px}
+#lessonList3 .snote .lead{margin:8px 0 6px;font-size:16px;line-height:1.8}
+#lessonList3 .grph{margin-top:44px}
+#lessonList3 section.ls{margin-bottom:34px}
+.dnmenu{display:flex;flex-direction:column;gap:8px;max-width:720px;margin:10px 0 16px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.dng{margin:16px 4px 2px;font:700 13px "Segoe UI",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dnbox{margin:8px 0 4px;padding:10px 14px;background:#eef6ee;border-left:4px solid #2f9e44;border-radius:4px;font:15px/1.7 "Segoe UI",sans-serif;color:#1f3a1f}.dnbt{font-weight:700;color:#1d5a2a;margin-bottom:4px}.dnz{color:#4a5a4a;font-size:13.5px}
+.dnrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:700 19px "Segoe UI",sans-serif;cursor:pointer}
+.dnrow:hover{border-color:var(--brand)}
+.dnrow.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.dnb{flex:none;width:28px;height:28px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;font:700 13px "Segoe UI",sans-serif}
+.dnrow.on .dnb{background:rgba(255,255,255,.22);color:#fff}
+.dnt{flex:1}
+.dnc{font:600 14px "Segoe UI",sans-serif;opacity:.75;white-space:nowrap}
+/* ===== KAZANIM TABANLI KONU ANLATIMI (Bölüm 3) ===== */
+#lessonList3,#lessonList3 .kl,#lessonList3 .kc-top{font-family:"Segoe UI",system-ui,sans-serif}
+#lessonList3 .kl h3,#lessonList3 .ki-h h4{font-family:"Segoe UI",system-ui,sans-serif}
+.kc-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 18px}
+.kc-top a{font:600 13px "Segoe UI",sans-serif;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px 12px}
+.kc-top a:hover{border-color:var(--brand);color:var(--brand)}
+.kc-top a.done{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.kc-bar{flex:1 1 100%;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.kc-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--ok));transition:width .3s}
+.kc-barl{flex:1 1 100%;font:600 13px "Segoe UI",sans-serif;color:var(--muted)}
+.kl{margin:22px 0 40px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.kl-h{display:flex;align-items:center;gap:14px;padding:18px 22px;background:linear-gradient(135deg,var(--brand-soft),var(--panel));border-bottom:1px solid var(--line)}
+.kl-ic{font-size:30px;width:52px;height:52px;border-radius:14px;background:var(--panel);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);flex:none}
+.kl-h h3{margin:0;font:700 22px "Segoe UI",sans-serif}
+.kl-ref{font:600 12px "Segoe UI",sans-serif;color:var(--muted);margin-bottom:2px}
+.kl-cnt{margin-left:auto;font:700 13px "Segoe UI",sans-serif;color:var(--brand);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:4px 12px;white-space:nowrap}
+.kl-goal{margin:18px 22px 6px;padding:14px 18px;border-radius:12px;background:var(--slide-soft);border:1px solid var(--line)}
+.kl-goal b{font:700 14px "Segoe UI",sans-serif;color:var(--slide)}
+.kl-goal ul{margin:6px 0 0;padding-left:0;list-style:none}
+.kl-goal li{margin:5px 0;padding-left:26px;position:relative;font-size:15px}
+.kl-goal li:before{content:"🎯";position:absolute;left:0;top:0;font-size:13px}
+.ki{margin:20px 22px;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.ki.ok{border-color:var(--ok);background:var(--ok-soft)}
+.ki-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ki-n{width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font:700 15px "Segoe UI",sans-serif;flex:none}
+.ki.ok .ki-n{background:var(--ok)}
+.ki-h h4{margin:0;font:700 17px/1.35 "Segoe UI",sans-serif;flex:1}
+.ki-ok{font:600 13px "Segoe UI",sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap}
+.kb{margin:12px 0;padding:14px 18px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:15.5px;line-height:1.75}
+.kt{display:block;margin-bottom:6px;font:700 12.5px "Segoe UI",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.kb.idea{border-left:5px solid #f08c00;background:var(--warn-soft)}
+.kb.idea .kt{color:var(--warn)}
+.kb.form{border-left:5px solid var(--brand)}
+.kb.form .kt{color:var(--brand)}
+.kf{margin:12px 0 18px}
+.kf:last-child{margin-bottom:4px}
+.kfl{font:700 14.5px "Segoe UI",sans-serif;color:var(--ink);margin-bottom:2px}
+.kfn{font:13.5px "Segoe UI",sans-serif;color:var(--muted);margin-top:2px}
+.kf .katex-display{margin:8px 0 2px;padding:14px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow-x:auto;overflow-y:hidden;font-size:1.18em}
+.kb.how{border-left:5px solid var(--slide)}
+.kb.how .kt{color:var(--slide)}
+.kb ol{margin:4px 0 0;padding-left:0;list-style:none;counter-reset:kst}
+.kb ol>li{counter-increment:kst;position:relative;padding:5px 0 5px 36px}
+.kb ol>li:before{content:counter(kst);position:absolute;left:0;top:6px;width:24px;height:24px;border-radius:50%;background:var(--slide-soft);color:var(--slide);display:flex;align-items:center;justify-content:center;font:700 12.5px "Segoe UI",sans-serif}
+.kb.ex{border-left:5px solid var(--ok)}
+.kb.ex .kt{color:var(--ok)}
+.exq{font-weight:600;margin-bottom:6px}
+.kb.ex .katex-display{margin:6px 0 2px;font-size:1.1em;overflow-x:auto;overflow-y:hidden}
+.kb.warn{border-left:5px solid #e03131;background:#fff5f5}
+[data-theme=dark] .kb.warn{background:#3a1f22}
+.kb.warn .kt{color:#e03131}
+.kb.exam{border-left:5px solid #1c7ed6;background:var(--book-soft)}
+.kb.exam .kt{color:var(--book)}
+.kb.chk{border-left:5px solid var(--book);padding:0}
+.kb.chk summary{cursor:pointer;padding:12px 18px;font:700 14px "Segoe UI",sans-serif;color:var(--book);list-style:none}
+.kb.chk summary:before{content:"▶ ";font-size:11px}
+.kb.chk[open] summary:before{content:"▼ "}
+.kb.chk .cb{padding:0 18px 14px}
+.kb.chk .ans{margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--ok-soft);color:var(--ink)}
+@media(max-width:700px){.kl-h{padding:14px}.ki{margin:14px 10px;padding:14px}.kl-goal{margin:14px 10px 4px}.kl-h h3{font-size:18px}}
+.snote .kz{margin:10px 0 4px;padding:6px 12px;border-left:3px solid #2f9e44;background:#eef8f0;font:13.5px "Segoe UI",sans-serif;color:#2b5d37;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sh2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:0 22px}
+.sh2 h3{margin:0;font-size:17px;font-weight:700}
+.sh2 .tag{font-family:"Segoe UI",sans-serif}
+.fig{margin:0;padding:0 20px 12px;text-align:center}
+.fig svg{background:#fff}
+.mfig svg text{font-family:KaTeX_Math,"Times New Roman",serif}
+.ph{font-family:KaTeX_Math,"Times New Roman",serif;font-style:italic;font-weight:400}
+.fig figcaption{font:italic 12.5px Georgia,serif;color:#555;margin-top:2px}
+.katex{font-size:1.04em}
+.katex-display{margin:.7em 0}
+@page{size:A4;margin:10mm}
+@media print{
+  body{background:#fff}
+  aside,.noprint,.sub,h1,.sbtn,.solved-lbl,.view .tools{display:none!important}
+  .app{display:block}main{padding:0;max-width:none}
+  .view{display:none!important}
+  body[data-print] .view.printing{display:block!important}
+  body[data-print=all] .questions-part{break-before:page}
+  body[data-print=lessons] .questions-part,body[data-print=questions] .lessons-part{display:none!important}
+  .doc{break-inside:auto!important;border:none!important}
+  .ls{break-inside:avoid}
+  .sheet{box-shadow:none;border:1px solid #9aa5b5;border-radius:0;margin:0 0 6mm;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .grid{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sh .qn{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sol{display:none!important}
+  body[data-solved="1"] .sol{display:block!important}
+  .gh{break-after:avoid;color:#333}
+  /* A4'e sığdır + sayfa sayısını azalt */
+  html,body{width:auto!important;font-size:11.5px}
+  main{width:100%!important;max-width:100%!important;padding:0!important}
+  .katex-display,.fb{overflow:visible!important}
+  .katex{font-size:1em}
+  .fb .katex-display{font-size:1.3em;margin:.3em 0}
+  .frows{grid-template-columns:38mm minmax(0,1fr)!important}
+  .fl{font-size:11px;padding:4px 6px 4px 0}
+  .snote,.qtext{padding:3px 10px 5px;font-size:12px!important;line-height:1.45!important}
+  .qtext .katex{font-size:1.02em}
+  .sh{padding:6px 10px 0;gap:6px}
+  .sh h3{font-size:14px}.sh2 h3{font-size:14px}
+  .tag{font-size:9.5px}
+  .sheet{margin:0 0 3mm}
+  .grid{min-height:calc(var(--h)*6.2mm);background-size:6mm 6mm}
+  .sol{font-size:11.5px;line-height:6mm;padding:3px 10px 4px}
+  .fig{padding:0 10px 4px}.fig svg,.fig img{max-height:48mm;width:auto;max-width:100%}
+  .ls{padding:6px 0 3px}
+  .ozs{margin:0 0 5mm}.ozs .ls{break-inside:auto}.ozs .ozgrid{break-inside:avoid;border-radius:0}
+  body[data-print=ozet] .grph{break-before:page}body[data-print=ozet] .grph:first-child{break-before:auto}
+  h2.part{font-size:16px;margin:10px 0 6px}
+  .gh{margin:10px 0 5px}
+  .dnh{font-size:15px;color:#111}
+  body[data-solved="0"] .dnmode::after{content:" · ÇÖZÜMSÜZ"}
+  body[data-solved="1"] .dnmode::after{content:" · ÇÖZÜMLÜ"}
+  body[data-print=deneme] .dnh{break-before:page}
+  body[data-print=deneme] #dnList>.dnh:first-child{break-before:auto}
+}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto}main{padding:20px 16px}.topic{grid-template-columns:26px 1fr}.refs{grid-column:2;justify-content:flex-start}}
+/* sade konu anlatımı (Bölüm 4) */
+.sm h2{font-size:21px;margin:34px 0 4px;padding-bottom:6px;border-bottom:2px solid #dfe6f5}
+.sm .smref{font-size:12px;color:#7a8499;margin:0 0 10px}
+.sm h3{font-size:16.5px;margin:22px 0 6px;color:#1f2a44}
+.sm p{margin:6px 0;line-height:1.65}
+.sm .smf{margin:8px 0 4px;padding-left:12px;border-left:3px solid #c7d3ee}
+.sm .smf .l{font-size:13px;color:#5d6880;margin-top:8px}
+.sm .smf .katex-display{margin:2px 0 4px;text-align:left}
+.sm .smf .katex-display>.katex{text-align:left}
+.sm ol{margin:6px 0 6px 22px;padding:0;line-height:1.6}
+.sm .smex{margin:10px 0;padding:8px 14px;background:#f6f8fc;border-radius:8px}
+.sm .smex .smq{font-weight:600;margin-bottom:4px}
+.sm .smex .katex-display{margin:2px 0;text-align:left}
+.sm .smex .katex-display>.katex{text-align:left}
+.sm .smw{color:#8a4b00}
+.sm .smn{font-size:13px;color:#4d5a78}
+.sm .smtop a{margin-right:12px;font-size:13px}
+.sm .smc{border:1px solid #dfe6f5;border-radius:12px;margin:12px 0;padding:12px 14px;background:#fff}
+.sm .smh{display:flex;align-items:center;gap:10px}
+.sm .smh h3{margin:0;font-size:16px}
+.sm .smnum{flex:none;width:26px;height:26px;border-radius:50%;background:#3b5bdb;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.sm .smfb{margin:10px 0 6px;background:#eef3ff;border-radius:10px;padding:4px 12px}
+.sm .smrow{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #d9e3fb}
+.sm .smrow:last-child{border-bottom:none}
+.sm .smlab{font-size:13px;font-weight:600;color:#2c3e75}
+.sm .smlab span{display:block;font-weight:400;color:#6b7694;font-size:11.5px}
+.sm .smfo .katex-display{margin:0;text-align:left}
+.sm .smfo .katex-display>.katex{text-align:left}
+.sm .smsteps{margin:6px 0 4px 20px;font-size:14px}
+.sm .smbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sm details{flex:1 1 100%}
+.sm summary{display:inline-block;cursor:pointer;font-size:13px;padding:4px 10px;border-radius:14px;background:#f1f3f9;color:#34406a;list-style:none}
+.sm summary::-webkit-details-marker{display:none}
+.sm details[open] summary{background:#dbe4ff}
+.sm .smd{margin:6px 0 4px;padding:8px 12px;background:#fafbfe;border-left:3px solid #b4c3f0;font-size:14px;line-height:1.6}
+.sm .smd .katex-display{margin:2px 0;text-align:left}
+@media(max-width:700px){.sm .smrow{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo">⚡ EMAT<small>Elektromanyetik Alanlar · Sınav hazırlığı</small></div>
+    <nav id="nav">
+      <button data-v="topics" class="on">📚 Konu Başlıkları <span class="cnt" id="cntTopics"></span></button>
+      <div id="chNav"></div>
+      <button data-v="info">ℹ️ Ders Bilgisi</button>
+    </nav>
+    <div class="side-foot">
+      <div>
+        <div class="mini" id="pTxt">İlerleme</div>
+        <div class="bar"><i id="pBar"></i></div>
+      </div>
+      <button class="ghost" id="theme">🌙 Koyu tema</button>
+      <button class="ghost" id="reset">İlerlemeyi sıfırla</button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- KONU BAŞLIKLARI -->
+    <section class="view on" id="v-topics">
+      <h1>Konu Başlıkları</h1>
+      <p class="sub">Hocanın <b>EMAT_dersnot_I_2024_2025.pdf</b> slaytlarının sırasıyla; yanlarında slayt sayfası ve Sadiku (<i>Elements of Electromagnetics</i>) bölüm karşılığı var. Bir konuyu bitirdikçe kutuyu işaretle.</p>
+      <div class="tools">
+        <input id="q" type="search" placeholder="Konu ara… (ör. gradyan, Gauss, potansiyel)">
+        <button class="chip on" data-f="all">Hepsi</button>
+        <button class="chip" data-f="todo">Bekleyen</button>
+        <button class="chip" data-f="done">Biten</button>
+      </div>
+      <div class="legend">
+        <span><span class="tag s">Slayt s.11–43</span> hocanın slayt sayfası</span>
+        <span><span class="tag b">Sadiku §1.7</span> kitaptaki bölüm</span>
+        <span><span class="tag w">Slaytta yok</span> müfredatta var, slayt PDF'inde henüz yok</span>
+      </div>
+      <div id="chapters"></div>
+    </section>
+
+    <!-- BÖLÜMLER (Vektörler, Koordinat Sistemleri, Vektör Analizi…): script ile üretilir -->
+    <div id="chViews"></div>
+
+    <!-- VİZE SORULARI -->
+    <section class="view" id="v-vize">
+      <h1>Vize Soruları</h1>
+      <p class="sub">2020-21 ve 2024-25 ara sınavlarında <b>çıkmış</b> sorular (<span class="tag ex">📝 çıkmış</span>) konu konu sınıflandırıldı; her konuda ayrıca <span class="tag star">★ vize tarzı</span> benzer sorular var. Çözümü kareli alana yaz, <b>Çözümü göster</b> ile kontrol et.</p>
+      <div class="tools noprint">
+        <button class="chip pdf" data-print="vize" data-solved="0">📄 PDF · boş kareli</button>
+        <button class="chip pdf" data-print="vize" data-solved="1">📄 PDF · çözümlü</button>
+        <button class="chip" id="vAllSol">Tüm çözümleri göster</button>
+      </div>
+      <div class="tools noprint" id="vKind"></div>
+      <div class="tools noprint" id="vChips"></div>
+      <div id="vizeList"></div>
+    </section>
+
+    <!-- DERS BİLGİSİ -->
+    <section class="view" id="v-info">
+      <h1>Ders Bilgisi</h1>
+      <p class="sub">Slayt PDF'inin giriş sayfalarından (s.1–4).</p>
+      <div class="card">
+        <dl class="kv">
+          <dt>Ders</dt><dd>Elektromanyetik Alanlar</dd>
+          <dt>Öğretim üyesi</dt><dd>Prof. Dr. N. Füsun Oyman Serteller · Marmara Üniversitesi Teknoloji Fakültesi</dd>
+          <dt>Ana kaynak</dt><dd>M. N. O. Sadiku, <i>Elements of Electromagnetics</i> (sınav sorularında referans)</dd>
+          <dt>Hocanın listesi</dt><dd>Nasar (Schaum's, 2021) · Cheng · Buckley · İdemen · Ars &amp; Özen · Uzgören &amp; Büyükaksoy · Edminister (Schaum's) · Ulaby · Griffiths</dd>
+          <dt>Slayt kapsamı</dt><dd>188 sayfa: Vektörler, koordinat sistemleri, vektör analizi, elektrostatik alanlar (E ve V ilişkisine kadar)</dd>
+          <dt>Kitap sayfa notu</dt><dd>PDF sayfa numarası = basılı sayfa + 27 (ör. Bölüm 1 basılı s.3 → PDF s.30)</dd>
+          <dt>Sınav tarihi</dt><dd>— (belirtilmedi)</dd>
+        </dl>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="data/bolum1.js"></script>
+<script src="data/konu1.js"></script>
+<script src="data/sekiller1.js"></script>
+<script src="data/bolum2.js"></script>
+<script src="data/cozum2.js"></script>
+<script src="data/konu2.js"></script>
+<script src="data/sekiller2k.js"></script>
+<script src="data/bolum3.js"></script>
+<script src="data/bolum3b.js"></script>
+<script src="data/bolum3c.js"></script>
+<script src="data/bolum3d.js"></script>
+<script src="data/konu3.js"></script>
+<script src="data/kazanim3.js"></script>
+<script src="data/sekiller3.js"></script>
+<script src="data/sekiller4.js"></script>
+<script src="data/bolum4.js"></script>
+<script src="data/bolum4b.js"></script>
+<script src="data/konu4.js"></script>
+<script src="data/kazanim4.js"></script>
+<script src="data/vize.js"></script>
+<script src="data/deneme.js"></script>
+<script src="data/dnozel.js"></script>
+<script>
+/* ===== KONU VERİSİ =====
+   id: ilerleme anahtarı · s: slayt sayfası · b: Sadiku bölümü · w: slaytta yok (müfredat) */
+const CHAPTERS = [
+ { n:1, title:"Vektörler (temel bilgiler)", slide:"s.11–43", book:"Sadiku Bölüm 1", groups:[
+  { t:"Temel kavramlar", items:[
+   {id:"1.1", name:"Giriş: skaler ve vektörel büyüklükler, alan kavramı", s:"12–14", b:"1.3"},
+   {id:"1.2", name:"Birim vektör", s:"16–18", b:"1.4", subs:["a<sub>x</sub>, a<sub>y</sub>, a<sub>z</sub>","Bir vektör yönündeki birim vektör"]},
+  ]},
+  { t:"Vektör işlemleri", items:[
+   {id:"1.3", name:"Vektörel toplama ve çıkarma", s:"19–20", b:"1.5"},
+   {id:"1.4", name:"Pozisyon ve mesafe vektörleri", s:"21–26", b:"1.6", subs:["Pozisyon vektörü","Mesafe (uzaklık) vektörü","Örnek 1.1, 1.3 ve alıştırmalar"]},
+   {id:"1.5", name:"Vektör çarpımı", s:"27–38", b:"1.7", subs:["Skaler (nokta) çarpım ve özellikleri","Vektörel (çapraz) çarpım ve özellikleri","Üçlü çarpım: skaler ve vektörel","İki vektör arası açı (Örnek 1.5, 1.6)"]},
+   {id:"1.6", name:"Vektör bileşenleri (skaler ve vektör bileşen)", s:"39", b:"1.8"},
+   {id:"1.7", name:"Bölüm sonu genel alıştırmalar", s:"40–43", b:"Problems"},
+  ]},
+ ]},
+ { n:2, title:"Koordinat sistemleri ve dönüşümler", slide:"s.44–63", book:"Sadiku Bölüm 2", groups:[
+  { t:"Koordinat sistemleri", items:[
+   {id:"2.1", name:"Kartezyen koordinatlar (x, y, z)", s:"45", b:"2.2"},
+   {id:"2.2", name:"Silindirik koordinatlar (<span class=\"ph\">ρ, ϕ, z</span>)", s:"46–49", b:"2.3", subs:["Sabit yüzeyler","Kartezyen ↔ silindirik dönüşümü"]},
+   {id:"2.3", name:"Küresel koordinatlar (<span class=\"ph\">r, θ, ϕ</span>)", s:"50–53", b:"2.4, 2.5", subs:["Sabit yüzeyler","Birim vektörler arası ilişki (matris ve nokta çarpım)"]},
+  ]},
+  { t:"Dönüşümler ve uygulama", items:[
+   {id:"2.4", name:"İki nokta arası mesafe (üç koordinat sisteminde)", s:"54", b:"2.2–2.4"},
+   {id:"2.5", name:"Vektörlerin koordinat sistemleri arası dönüşümü", s:"55–60", b:"2.4", subs:["Kartezyen ↔ silindirik ↔ küresel","Örnek 2.2, 2.3","Sonuç kontrol yöntemi"]},
+   {id:"2.6", name:"Bölüm sonu çözümlü ek örnekler ve alıştırmalar", s:"61–63", b:"Problems"},
+  ]},
+ ]},
+ { n:3, title:"Vektör analizi", slide:"s.64–123", book:"Sadiku Bölüm 3", groups:[
+  { t:"Diferansiyel eleman ve integraller", items:[
+   {id:"3.1", name:"Diferansiyel uzunluk, yüzey ve hacim (3 koordinat sistemi)", s:"65–71", b:"3.2", subs:["Kartezyen","Silindirik","Küresel"]},
+   {id:"3.2", name:"Diferansiyel eleman örnekleri (Örnek 3.1, 3.2)", s:"72–76", b:"3.2"},
+   {id:"3.3", name:"Hat (çizgi), yüzey ve hacim integralleri", s:"77–82", b:"3.3", subs:["Dolaşım (kapalı hat integrali) ve akı","Örnek 3.3, 3.4"]},
+  ]},
+  { t:"Del operatörü ve gradyan", items:[
+   {id:"3.4", name:"Del (nabla) operatörü", s:"83–86", b:"3.4", subs:["Silindirik ve küresel koordinatlarda çıkarılışı"]},
+   {id:"3.5", name:"Skaler fonksiyonun gradyanı", s:"87–92", b:"3.5", subs:["Yönlü türev, maksimum artış yönü"]},
+   {id:"3.6", name:"Gradyan operatörünün özellikleri", s:"93–96", b:"3.5", subs:["Örnek 3.6–3.8"]},
+  ]},
+  { t:"Diverjans ve rotasyonel", items:[
+   {id:"3.7", name:"Diverjans ve diverjans teoremi", s:"97–104", b:"3.6", subs:["Kaynak / yutak (akı) yorumu","Üç koordinat sisteminde ifade","Örnek 3.9, 3.10"]},
+   {id:"3.8", name:"Rotasyonel (curl) ve özellikleri", s:"105–109", b:"3.7", subs:["Kartezyen, silindirik, küresel ifadeler","Özellikleri"]},
+   {id:"3.9", name:"Stokes teoremi", s:"110–115", b:"3.7", subs:["Örnek 3.12, 3.13 ve ödev"]},
+   {id:"3.10", name:"Skaler alanın Laplasyeni", s:"115–119", b:"3.8", subs:["Örnek 3.14–3.16"]},
+   {id:"3.11", name:"Vektör alanların sınıflandırılması", s:"120–123", b:"3.9", subs:["Helmholtz teoremi, solenoidal / irrotasyonel alanlar"]},
+  ]},
+ ]},
+ { n:4, title:"Elektrostatik alanlar", slide:"s.124–188", book:"Sadiku Bölüm 4", groups:[
+  { t:"Coulomb yasası ve elektrik alan", items:[
+   {id:"4.1", name:"Elektrostatiğin kullanım alanları", s:"125", b:"4.1"},
+   {id:"4.2", name:"Coulomb yasası", s:"126–129", b:"4.2", subs:["Noktasal yükler arası kuvvet","N yük için süperpozisyon"]},
+   {id:"4.3", name:"Elektrik alan şiddeti (E)", s:"129–133", b:"4.2", subs:["Örnek 4.1, 4.2"]},
+   {id:"4.4", name:"Sürekli yük dağılımının elektrik alanı", s:"133–134", b:"4.3", subs:["Çizgisel, yüzeysel, hacimsel yük yoğunluğu"]},
+   {id:"4.5", name:"Hat yükünün elektrik alanı", s:"135–136", b:"4.3"},
+   {id:"4.6", name:"Yüzey yükünün elektrik alanı", s:"137–139", b:"4.3", subs:["Sonsuz levha, paralel levhalar"]},
+   {id:"4.7", name:"Hacimsel yük dağılımı ve örnekler", s:"139–152", b:"4.3", subs:["Halka yükü (Örnek 4.3)","Disk ve levhalar (Örnek 4.4, 4.5)","Sonsuz hat yükü (Örnek 4.6)","Disk kesişimi"]},
+  ]},
+  { t:"Akı yoğunluğu ve Gauss yasası", items:[
+   {id:"4.8", name:"Elektrik akı yoğunluğu (D)", s:"153–155", b:"4.4"},
+   {id:"4.9", name:"Gauss yasası ve Maxwell denklemi", s:"156–157", b:"4.5"},
+   {id:"4.10", name:"Gauss yasası uygulamaları", s:"158–166", b:"4.6", subs:["Sonsuz uzun hat","Sonsuz yüzey","Düzgün yüklü küre (içi ve dışı)","Örnek 4.7–4.9"]},
+  ]},
+  { t:"Elektrik potansiyeli", items:[
+   {id:"4.11", name:"Elektrik potansiyeli", s:"167–175", b:"4.7", subs:["V<sub>AB</sub> potansiyel farkı","Noktasal ve dağılımlı yükte V","Örnek 4.10, 4.11"]},
+   {id:"4.12", name:"E ve V arasındaki ilişki (Maxwell denklemi)", s:"176–178", b:"4.8", subs:["E = −∇V","Eşpotansiyel yüzeyler"]},
+   {id:"4.13", name:"Bölüm sonu problemleri ve formül tabloları", s:"179–188", b:"Problems"},
+  ]},
+ ]},
+ { n:5, title:"Müfredattaki diğer konular (slaytta henüz yok)", slide:"s.3–4 ders içeriği", book:"Sadiku Bölüm 4–8", future:true, note:"Bu konular hocanın ders içerikleri listesinde (s.3–4) geçiyor ama yüklenen slayt PDF'inde yok. Slaytlar gelince ya da sen söyleyince sırayı güncelleriz; şimdilik kitaptaki karşılıklarını yazdım.", groups:[
+  { t:"Elektrostatik (devam)", items:[
+   {id:"5.1", name:"Elektrik dipol ve akı çizgileri", w:1, b:"4.9"},
+   {id:"5.2", name:"Elektrostatik alanlarda enerji yoğunluğu", w:1, b:"4.10"},
+   {id:"5.3", name:"Malzeme içinde elektrik alan: iletkenler", w:1, b:"5.2–5.4"},
+   {id:"5.4", name:"Dielektrikler, dielektrik sabiti ve dayanımı, polarizasyon", w:1, b:"5.5–5.7"},
+   {id:"5.5", name:"Süreklilik denklemi ve gevşeme (rahatlama) zamanı", w:1, b:"5.8"},
+   {id:"5.6", name:"Elektrostatik alanlar için sınır koşulları", w:1, b:"5.9"},
+   {id:"5.7", name:"Kapasite (kondansatör) hesabı", w:1, b:"6.5"},
+  ]},
+  { t:"Statik manyetik alanlar", items:[
+   {id:"5.8", name:"Biot–Savart yasası", w:1, b:"7.2"},
+   {id:"5.9", name:"Amper yasası ve Maxwell denklemi, uygulamaları", w:1, b:"7.3–7.4"},
+   {id:"5.10", name:"Manyetik akı yoğunluğu, manyetik potansiyel ve Maxwell denklemleri", w:1, b:"7.5–7.7"},
+   {id:"5.11", name:"Endüktans hesabı", w:1, b:"8.8"},
+  ]},
+  { t:"Manyetik kuvvetler, malzemeler ve devreler", items:[
+   {id:"5.12", name:"Manyetik alan içinde kuvvetler", w:1, b:"8.2"},
+   {id:"5.13", name:"Manyetik tork ve moment", w:1, b:"8.3–8.4"},
+   {id:"5.14", name:"Manyetik malzemelerin sınıflandırılması", w:1, b:"8.5–8.6"},
+   {id:"5.15", name:"Manyetik sınır koşulları", w:1, b:"8.7"},
+   {id:"5.16", name:"Manyetik enerji", w:1, b:"8.9"},
+   {id:"5.17", name:"Manyetik devreler ve manyetik malzemeler üzerindeki kuvvetler", w:1, b:"8.10–8.11"},
+  ]},
+ ]},
+];
+
+/* ===== DURUM ===== */
+const KEY="emat-progress-v1";
+let done = JSON.parse(localStorage.getItem(KEY)||"{}");
+let filter="all", query="";
+const $=s=>document.querySelector(s);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(done));
+
+function render(){
+  const root=$("#chapters"); root.innerHTML="";
+  let total=0, fin=0;
+  CHAPTERS.forEach(ch=>{
+    const items=ch.groups.flatMap(g=>g.items);
+    const cDone=items.filter(i=>done[i.id]).length;
+    if(!ch.future){ total+=items.length; fin+=cDone; }
+    const el=document.createElement("div");
+    el.className="card chapter"+(ch.future?" future closed":"");
+    el.innerHTML=`<div class="chead">
+      <div class="num">${ch.n}</div>
+      <div><div class="ctitle">${ch.title}</div>
+        <div class="cmeta"><span class="tag ${ch.future?'w':'s'}">${ch.slide}</span><span class="tag b">${ch.book}</span></div></div>
+      <div class="cprog">${cDone}/${items.length} konu<div class="bar"><i style="width:${items.length?cDone/items.length*100:0}%"></i></div></div>
+      <span class="caret">▾</span></div>
+      <div class="cbody">${ch.note?`<div class="note">${ch.note}</div>`:""}</div>`;
+    const body=el.querySelector(".cbody");
+    ch.groups.forEach(g=>{
+      const rows=g.items.filter(i=>{
+        const hay=(i.name+" "+(i.subs||[]).join(" ")).toLowerCase();
+        if(query && !hay.includes(query)) return false;
+        if(filter==="done" && !done[i.id]) return false;
+        if(filter==="todo" && done[i.id]) return false;
+        return true;
+      });
+      if(!rows.length) return;
+      body.insertAdjacentHTML("beforeend",`<div class="group">${g.t}</div>`);
+      rows.forEach(i=>{
+        const d=document.createElement("div");
+        d.className="topic"+(done[i.id]?" done":"");
+        d.innerHTML=`<input type="checkbox" ${done[i.id]?"checked":""} aria-label="Bitti">
+          <div><div class="tname">${i.name}</div>${i.subs?`<ul class="subs">${i.subs.map(s=>`<li>${s}</li>`).join("")}</ul>`:""}</div>
+          <div class="refs">${i.w?'<span class="tag w">Slaytta yok</span>':`<span class="tag s">s.${i.s}</span>`}<span class="tag b">${/^\d/.test(i.b)?"§"+i.b:i.b}</span></div>`;
+        d.querySelector("input").onchange=e=>{ e.target.checked?done[i.id]=1:delete done[i.id]; save(); render(); };
+        body.appendChild(d);
+      });
+    });
+    el.querySelector(".chead").onclick=()=>el.classList.toggle("closed");
+    if((query||filter!=="all") && !body.querySelector(".topic")) el.classList.add("hidden");
+    else if(query) el.classList.remove("closed");
+    root.appendChild(el);
+  });
+  const pct=total?Math.round(fin/total*100):0;
+  $("#pBar").style.width=pct+"%";
+  $("#pTxt").textContent=`İlerleme: ${fin}/${total} konu (%${pct})`;
+  $("#cntTopics").textContent=total;
+}
+
+/* ===== ETKİLEŞİM ===== */
+/* "PDF olarak kaydet" önerilen dosya adı = sayfa başlığı; yazdırırken her PDF'e özel ad ver */
+function setPrintName(n){ if(!window._origTitle) window._origTitle=document.title; document.title=n.replace(/[\\/:*?"<>|]/g,"-"); }
+function showView(id,anchor){
+  if(!/^#(deneme-|ozet-pdf)/.test(location.hash)) localStorage.setItem("emat-view",JSON.stringify({id,anchor:anchor||""}));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));
+  document.querySelectorAll("#nav [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===id&&!b.dataset.go));
+  if(anchor){ const el=document.getElementById(anchor); if(el) setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),30); }
+  else window.scrollTo(0,0);
+}
+$("#nav").onclick=e=>{ const b=e.target.closest("[data-v]"); if(b) showView(b.dataset.v,b.dataset.go); };
+$("#q").oninput=e=>{query=e.target.value.trim().toLowerCase();render();};
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+  filter=c.dataset.f;
+  document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===c)); render();
+});
+$("#reset").onclick=()=>{ if(confirm("Tüm ilerleme sıfırlansın mı?")){done={};save();render();} };
+const setTheme=t=>{document.documentElement.dataset.theme=t;localStorage.setItem("emat-theme",t);$("#theme").textContent=t==="dark"?"☀️ Açık tema":"🌙 Koyu tema";};
+$("#theme").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+setTheme(localStorage.getItem("emat-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+render();
+
+/* ===== BÖLÜMLER: KONU NOTLARI VE SORULAR (data/konuN.js, data/bolumN.js) ===== */
+const MACROS={"\\v":"\\mathbf{#1}","\\ax":"\\mathbf{a}_x","\\ay":"\\mathbf{a}_y","\\az":"\\mathbf{a}_z"};
+/* Matematik içindeki "<x", "<r" gibi karakterler HTML etiketi sanılmasın: $...$ içinde harften önceki "<" → &lt; */
+(function fixLt(o){
+  const fx=s=>s.replace(/\$\$[\s\S]*?\$\$|\$[^$]*\$/g,m=>m.replace(/<(?=[A-Za-z!\/])/g,"&lt;"));
+  (function w(x,k,p){ if(typeof x==="string"){ if(p) p[k]=fx(x); } else if(Array.isArray(x)) x.forEach((v,i)=>w(v,i,x)); else if(x&&typeof x==="object") for(const q in x) w(x[q],q,x); })(o);
+})(window.EMAT);
+const typeset=el=>{ if(window.renderMathInElement) renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],macros:MACROS,throwOnError:false}); };
+const QKEY="emat-q-solved-v1"; let qdone=JSON.parse(localStorage.getItem(QKEY)||"{}");
+/* bölüm listesi: exam = EMAT.examTopics içindeki konu sıraları (o bölümün soru kısmına dağıtılacak vize soruları) */
+const CH=[
+ {n:1,title:"Vektörler",icon:"📐",book:"Bölüm 1",lessons:EMAT.lessons,questions:EMAT.questions,exam:[0]},
+ {n:2,title:"Koordinat Sistemleri",icon:"🧭",book:"Bölüm 2",lessons:EMAT.lessons2,questions:EMAT.questions2,exam:[1]},
+ {n:3,title:"Vektör Analizi",icon:"∇",book:"Bölüm 3",lessons:EMAT.lessons3,questions:EMAT.questions3,exam:[2,3]},
+  {n:4,title:"Elektrostatik Alanlar",icon:"⚡",book:"Bölüm 4",lessons:EMAT.lessons4,questions:EMAT.questions4,exam:[4]},
+].filter(c=>c.lessons&&c.questions);
+const saveQ=()=>localStorage.setItem(QKEY,JSON.stringify(qdone));
+const setSolBtn=(s,open)=>{ const b=s.querySelector("[data-sol]"); if(b) b.textContent=open?"Çözümü gizle":"Çözümü göster"; };
+/* kareli alan yüksekliği (cm): çözümün satır sayısı ve uzunluğu (işlem yoğunluğu) ile orantılı */
+const gridH=q=>{ const lines=q.ans.split(/<br>/).length, len=q.ans.replace(/\s+/g," ").length;
+  return Math.max(2.5,Math.min(11,Math.round((lines*0.95+len/520+0.8)*2)/2)); };
+const VGRP="🎯 Vize'de çıkmış ve ★ vize tarzı sorular (bu konudan)";
+/* şıkları / alt soruları ayrı satıra böl (okunaklı) */
+function shortEx(t){ return String(t).replace(/Vize\s*(\d{4}-\d{2})(?:\s*ve\s*(\d{4}-\d{2}))?\s*·?\s*(Çözümlü|Test)(?:\s*Soru)?\s*(\d+(?:\([a-z,]+\))?)/g,(m,a,b,k,n)=>(b?a+" ve "+b:a)+" "+k+" "+n).replace(/\s*\(=.*?\)/g,"").replace(/\s*·\s*\d+ puan/g,"").replace(/\s*·\s*(\d{4}-\d{2} )/g," · $1"); }
+function fmtQ(t){ if(/<table/.test(t)) return t;
+  return t.replace(/[,;]?(?:<br>)?(?:\s|&nbsp;)*\(([a-g])\)\s/g,(m,l)=>`<br><b class="opt">(${l})</b> `).replace(/^<br>/,""); }
+/* tek soru kâğıdı (bölümler ve Vize listesi kullanır) */
+function sheetHTML(q,pfx=""){
+  const exam=q.kind==="real", star=q.kind==="star", sb=EMAT.starBook&&EMAT.starBook[q.id];
+  const badge=q.label||q.id.replace(/^(\D+)(.*)$/,"$1 $2");
+  return `<article class="sheet${star?" isstar":""}${exam?" isex":""}" id="${pfx}q-${q.id}">
+    <div class="sh"><span class="qn${star?" starq":""}${exam?" exq":""}">${badge}</span><span class="tag ${star?"star":exam?"ex":"s"}">${star?(EMAT.likeMap[q.id]?`★ Vizede çıkabilir (${shortEx(EMAT.likeMap[q.id])})`:"★ Vize tarzı soru"):exam?`📝 Vizede çıktı (${shortEx(q.src)})`:q.src}</span>${sb?`<span class="tag star">★ Vizede çıktı (${shortEx(sb)})</span>`:""}${EMAT.mayBook&&EMAT.mayBook[q.id]?`<span class="tag star">★ Vizede çıkabilir (${shortEx(EMAT.mayBook[q.id])})</span>`:""}
+      <span class="tools-r noprint"><label class="solved-lbl"><input type="checkbox" data-q="${q.id}" ${qdone[q.id]?"checked":""}> Çözdüm</label>
+      <button class="sbtn show" data-sol="${q.id}">Çözümü göster</button></span></div>
+    <div class="qtext">${fmtQ(q.text)}</div>${(EMAT.figs&&EMAT.figs[q.id])||""}
+    <div class="grid" style="--h:${gridH(q)}"><div class="sol">${q.ans}</div></div>
+  </article>`;
+}
+
+/* sol menü: her bölüm bir dal (Konu anlatımı / Sorular) + Vize */
+$("#chNav").innerHTML=CH.map(c=>`<div class="branch">
+  <button data-v="ch${c.n}" class="bhead">${c.icon} ${c.title} <span class="cnt">${c.questions.length} soru</span></button>
+  <div class="bsub"><button data-v="ch${c.n}" data-go="p-lessons${c.n}">Konu anlatımı</button><button data-v="ch${c.n}" data-go="p-questions${c.n}">Sorular</button></div>
+</div>`).join("")+`<div class="branch">
+  <button data-v="vize" class="bhead">🎯 Vize Soruları <span class="cnt">${EMAT.exam.length} soru</span></button>
+</div>`;
+
+/* ===== kazanım tabanlı konu anlatımı (data/kazanim3.js) ===== */
+const KCKEY="emat-kc-v1"; let kcDone=JSON.parse(localStorage.getItem(KCKEY)||"{}");
+const tx=s=>String(s).replace(/<(?=[A-Za-z!\/])/g,"&lt;");
+function renderKC(root,lessons){
+  const total=lessons.reduce((a,l)=>a+l.items.length,0);
+  const kid=(l,i)=>l.id+"."+(i+1);
+  const lessonCnt=l=>l.items.filter((_,i)=>kcDone[kid(l,i)]).length;
+  const html=lessons.map(l=>`${l.grp?`<h2 class="grph">${l.grp}</h2>`:""}
+  <section class="kl" id="kc-${l.id}">
+   <header class="kl-h"><span class="kl-ic">${l.icon||"📘"}</span><div><div class="kl-ref">${l.ref}</div><h3>${l.title}</h3></div><span class="kl-cnt" data-cnt="${l.id}">${lessonCnt(l)}/${l.items.length} kazanım</span></header>
+   <div class="kl-goal"><b>Bu dersin sonunda:</b><ul>${l.goal.map(g=>`<li>${g}</li>`).join("")}</ul></div>
+   ${l.items.map((it,i)=>`<div class="ki${kcDone[kid(l,i)]?" ok":""}" data-k="${kid(l,i)}">
+     <div class="ki-h"><span class="ki-n">${i+1}</span><h4>${it.t}</h4><label class="ki-ok noprint"><input type="checkbox" ${kcDone[kid(l,i)]?"checked":""}> Anladım</label></div>
+     ${it.idea?`<div class="kb idea"><span class="kt">💡 Temel fikir</span>${it.idea}</div>`:""}
+     ${it.f?`<div class="kb form"><span class="kt">📐 Formül</span>${it.f.map(([a,f,d])=>`<div class="kf"><div class="kfl">${a}</div>$$${tx(f)}$$${d?`<div class="kfn">${d}</div>`:""}</div>`).join("")}</div>`:""}
+     ${it.how?`<div class="kb how"><span class="kt">🧭 Nasıl yapılır</span><ol>${it.how.map(s=>`<li>${s}</li>`).join("")}</ol></div>`:""}
+     ${it.ex?`<div class="kb ex"><span class="kt">✍️ Örnek</span><div class="exq">${it.ex.q}</div><ol>${it.ex.s.map(([a,f])=>`<li>${a}${f?`$$${tx(f)}$$`:""}</li>`).join("")}</ol></div>`:""}
+     ${it.warn?`<div class="kb warn"><span class="kt">⚠️ Dikkat</span>${it.warn}</div>`:""}
+     ${(EMAT.kcExam&&EMAT.kcExam[kid(l,i)])?`<div class="kb exam"><span class="kt">📝 Sınavda</span>${EMAT.kcExam[kid(l,i)]}</div>`:""}
+   </div>`).join("")}
+  </section>`).join("");
+  root.innerHTML=`<div class="kc-top noprint"><span class="kc-barl" id="kcBarL"></span><div class="kc-bar"><i id="kcBar"></i></div>${lessons.map(l=>`<a href="#" data-kc="${l.id}" data-t="${l.id}">${l.icon||""} ${l.title.replace(/^★\s*/,"")}</a>`).join("")}</div>`+html;
+  const upd=()=>{ const d=Object.keys(kcDone).filter(k=>kcDone[k]).length;
+    $("#kcBarL").textContent=`İlerleme: ${d} / ${total} kazanım`; $("#kcBar").style.width=(100*d/total)+"%";
+    lessons.forEach(l=>{ const c=lessonCnt(l); const e=root.querySelector(`[data-cnt="${l.id}"]`); if(e) e.textContent=`${c}/${l.items.length} kazanım`;
+      const a=root.querySelector(`.kc-top [data-t="${l.id}"]`); if(a) a.classList.toggle("done",c===l.items.length); }); };
+  root.addEventListener("change",e=>{ const cb=e.target.closest(".ki-ok input"); if(!cb) return;
+    const box=cb.closest(".ki"); const k=box.dataset.k;
+    cb.checked?kcDone[k]=1:delete kcDone[k]; localStorage.setItem(KCKEY,JSON.stringify(kcDone));
+    box.classList.toggle("ok",cb.checked); upd(); });
+  root.addEventListener("click",e=>{ const a=e.target.closest("[data-kc]"); if(!a) return; e.preventDefault();
+    const t=document.getElementById("kc-"+a.dataset.kc); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); });
+  upd();
+}
+
+/* ===== sade konu anlatımı: düz yazı akışı (data/kazanim4.js) ===== */
+function renderSimple(root,lessons){
+  const body=lessons.map(l=>`<section class="sm-l" id="kc-${l.id}"><h2>${l.title}</h2><div class="smref">${l.ref}</div>
+   ${l.items.map((it,ix)=>{ const ek=EMAT.kcExam&&EMAT.kcExam[l.id+"."+(ix+1)]; return `<div class="smc">
+    <div class="smh"><span class="smnum">${ix+1}</span><h3>${it.t}</h3></div>
+    ${it.f?`<div class="smfb">${it.f.map(([a,f,d])=>`<div class="smrow"><div class="smlab">${a}${d?`<span>${d}</span>`:""}</div><div class="smfo">$$${tx(f)}$$</div></div>`).join("")}</div>`:""}
+    ${it.how?`<ol class="smsteps">${it.how.map(x=>`<li>${x}</li>`).join("")}</ol>`:""}
+    <div class="smbtns">
+     ${it.idea?`<details><summary>💡 Mantığı</summary><div class="smd">${it.idea}</div></details>`:""}
+     ${it.ex?`<details><summary>✍️ Örnek</summary><div class="smd"><div class="smq">${it.ex.q}</div><ol>${it.ex.s.map(([a,f])=>`<li>${a||""}${f?`$$${tx(f)}$$`:""}</li>`).join("")}</ol></div></details>`:""}
+     ${it.warn?`<details><summary>⚠️ Dikkat</summary><div class="smd">${it.warn}</div></details>`:""}
+     ${it.chk?`<details><summary>🧪 Kendini dene</summary><div class="smd">${it.chk.q}<br><i>Cevap: ${it.chk.a}</i></div></details>`:""}
+     ${ek?`<details><summary>📝 Sınavda</summary><div class="smd">${ek}</div></details>`:""}
+    </div></div>`; }).join("")}</section>`).join("");
+  root.innerHTML=`<div class="sm"><div class="smtop noprint">${lessons.map(l=>`<a href="#" data-kc="${l.id}">${l.title}</a>`).join("")}</div>${body}</div>`;
+  root.addEventListener("click",e=>{ const a=e.target.closest("[data-kc]"); if(!a) return; e.preventDefault();
+    const t=document.getElementById("kc-"+a.dataset.kc); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); });
+}
+
+/* her bölüm için görünüm (section) üret ve bağla */
+function setupChapter(c){
+  const n=c.n;
+  const sec=document.createElement("section"); sec.className="view"; sec.id="v-ch"+n;
+  sec.innerHTML=`<h1>${c.title}</h1>
+    <p class="sub">Sadiku <i>Elements of Electromagnetics</i> ${c.book}. Önce konu anlatımı, ardından kitaptaki ve hocanın slaytındaki sorular.</p>
+    <div class="tools noprint">
+      <button class="chip pdf" data-print="all" data-solved="0">📄 PDF · TÜMÜ (konu + boş sorular)</button>
+      <button class="chip pdf" data-print="all" data-solved="1">📄 PDF · TÜMÜ (konu + çözümlü)</button>
+      <button class="chip pdf" data-print="lessons" data-solved="0">📄 PDF · sadece konu anlatımı</button>
+      <button class="chip pdf" data-print="questions" data-solved="0">📄 PDF · boş kareli sorular</button>
+      <button class="chip pdf" data-print="questions" data-solved="1">📄 PDF · çözümlü sorular</button>
+    </div>
+    <div class="lessons-part"><h2 class="part" id="p-lessons${n}">Konu anlatımı</h2><article class="sheet doc" id="lessonList${n}"></article></div>
+    <div class="questions-part"><h2 class="part" id="p-questions${n}">Sorular</h2>
+      <p class="sub">Çözümü kareli alana kendin yaz; <b>Çözümü göster</b> ile kareli alanda çözüm açılır. Kareli alanın boyu çözümün işlem yoğunluğuna göre ayarlıdır.</p>
+      <div class="tools noprint"><button class="chip" id="allSol${n}">Tüm çözümleri göster</button></div>
+      <div class="tools noprint" id="groupChips${n}"></div>
+      <div id="questionList${n}"></div></div>`;
+  $("#chViews").appendChild(sec);
+
+  /* konu anlatımı: tek akış, aralarda kareli alan yok */
+  let partNo=0;
+  if(n===3&&EMAT.kc3) renderKC($("#lessonList3"),EMAT.kc3); else
+  $("#lessonList"+n).innerHTML=c.lessons.map(l=>{
+    const fig=(EMAT.figs&&EMAT.figs[l.id])||"", pn=fig?++partNo:(l.pn||0);
+    return `${l.grp?`<h2 class="grph">${l.grp}</h2>`:""}
+   <section class="ls${pn?" part":""}">
+    <div class="sh2">${pn?`<span class="pn">${pn}</span>`:""}<span class="tag b">${l.ref}</span><h3>${l.title}</h3></div>
+    <div class="snote">${l.txt?`<p class="lead">${l.txt}</p>`:""}${fig}
+      <div class="frows">${l.rows.map(([a,f,d,fk])=>`<div class="fl">${a}</div><div class="fb">${fk?String(fk).split(",").map(k=>(EMAT.figs&&EMAT.figs[k])||"").join(""):""}${d?`<div class="der">${d}</div>`:""}${f?`$$${String(f).replace(/<(?=[A-Za-z!\/])/g,"&lt;")}$$`:""}</div>`).join("")}</div>
+    </div>
+   </section>`;}).join("");
+
+  /* o bölümün konusundaki vize soruları (çıkmış + ★) */
+  const examQs=EMAT.exam.filter(q=>c.exam.some(i=>q.group===EMAT.examTopics[i]));
+  const groups=[...new Set(c.questions.map(q=>q.group))]; if(examQs.length) groups.push(VGRP);
+  let groupFilter="all", allOpen=false;
+  const list=$("#questionList"+n);
+  const render=()=>{ let html="";
+    groups.forEach(g=>{
+      if(groupFilter!=="all"&&groupFilter!==g) return;
+      html+=`<div class="gh">${g}</div>`;
+      (g===VGRP?examQs:c.questions.filter(q=>q.group===g)).forEach(q=>{ html+=sheetHTML(q,g===VGRP?"v-":""); });
+    });
+    list.innerHTML=html; typeset(list); };
+  $("#groupChips"+n).innerHTML=['all',...groups].map(g=>`<button class="chip${g==='all'?' on':''}" data-g="${g}">${g==='all'?'Tüm gruplar':g}</button>`).join("");
+  $("#groupChips"+n).onclick=e=>{ const b=e.target.closest("[data-g]"); if(!b) return; groupFilter=b.dataset.g;
+    document.querySelectorAll("#groupChips"+n+" .chip").forEach(x=>x.classList.toggle("on",x===b)); render(); };
+  list.onclick=e=>{ const b=e.target.closest("[data-sol]");
+    if(b){ const s=b.closest(".sheet"); setSolBtn(s,s.classList.toggle("open")); } };
+  list.onchange=e=>{ const k=e.target.closest("[data-q]"); if(!k) return;
+    k.checked?qdone[k.dataset.q]=1:delete qdone[k.dataset.q]; saveQ(); };
+  $("#allSol"+n).onclick=e=>{ allOpen=!allOpen;
+    list.querySelectorAll(".sheet").forEach(s=>{ s.classList.toggle("open",allOpen); setSolBtn(s,allOpen); });
+    e.target.textContent=allOpen?"Tüm çözümleri gizle":"Tüm çözümleri göster"; };
+  render();
+}
+CH.forEach(setupChapter);
+
+/* ===== VİZE SORULARI (data/vize.js) ===== */
+const EXAM=EMAT.exam; let vTopic="all", vKind="all", vAllOpen=false;
+function renderVize(){
+  let html="";
+  EMAT.examTopics.forEach(g=>{
+    if(vTopic!=="all"&&vTopic!==g) return;
+    const rows=EXAM.filter(q=>q.group===g&&(vKind==="all"||q.kind===vKind));
+    if(!rows.length) return;
+    html+=`<div class="gh">${g} <span style="font-weight:600;letter-spacing:0">· ${rows.length} soru</span></div>`+rows.map(sheetHTML).join("");
+  });
+  $("#vizeList").innerHTML=html; typeset($("#vizeList"));
+}
+$("#vKind").innerHTML=[["all","Hepsi"],["real","📝 Çıkmış sorular"],["star","★ Vize tarzı"]].map(([k,t])=>`<button class="chip${k==="all"?" on":""}" data-k="${k}">${t}</button>`).join("");
+$("#vChips").innerHTML=['all',...EMAT.examTopics].map(g=>`<button class="chip${g==='all'?' on':''}" data-t="${g}">${g==='all'?'Tüm konular':g}</button>`).join("");
+$("#vKind").onclick=e=>{ const b=e.target.closest("[data-k]"); if(!b) return; vKind=b.dataset.k;
+  document.querySelectorAll("#vKind .chip").forEach(x=>x.classList.toggle("on",x===b)); renderVize(); };
+$("#vChips").onclick=e=>{ const b=e.target.closest("[data-t]"); if(!b) return; vTopic=b.dataset.t;
+  document.querySelectorAll("#vChips .chip").forEach(x=>x.classList.toggle("on",x===b)); renderVize(); };
+$("#vAllSol").onclick=e=>{ vAllOpen=!vAllOpen;
+  document.querySelectorAll("#vizeList .sheet").forEach(s=>{ s.classList.toggle("open",vAllOpen); setSolBtn(s,vAllOpen); });
+  e.target.textContent=vAllOpen?"Tüm çözümleri gizle":"Tüm çözümleri göster"; };
+$("#vizeList").onclick=e=>{ const b=e.target.closest("[data-sol]");
+  if(b){ const s=b.closest(".sheet"); setSolBtn(s,s.classList.toggle("open")); } };
+$("#vizeList").onchange=e=>{ const k=e.target.closest("[data-q]"); if(!k) return;
+  k.checked?qdone[k.dataset.q]=1:delete qdone[k.dataset.q]; saveQ(); };
+renderVize();
+
+/* ===== DENEME SINAVLARI (data/deneme.js): her konudan 10 soru, konu konu PDF ===== */
+(function(){
+  const D=EMAT.deneme; if(!D) return;
+  const byId={};
+  [EMAT.exam,EMAT.questions,EMAT.questions2,EMAT.questions3,EMAT.questions4].forEach(a=>(a||[]).forEach(q=>{ if(!byId[q.id]) byId[q.id]=q; }));
+  const sec=document.createElement("section"); sec.className="view"; sec.id="v-deneme";
+  sec.innerHTML=`<h1>Deneme Sınavları</h1>
+    <p class="sub">İlk üç deneme integral türleri (<b>hat</b> ve <b>yüzey</b> 7, <b>hacim</b> 9 soru), ardından <b>Vektör Analizi serisi</b> (gradyan 12, diverjans 9, rotasyonel 11; Gauss ve Stokes teoremleri: 7'şer soru), sonra temel konular (vektör cebiri, koordinat sistemleri) ve elektrostatik. Sorular: vizede <span class="tag ex">📝 çıkmış</span> sorular, <span class="tag star">★ vize tarzı</span> benzerleri ve kitaptan seçilmiş sorular karışık. Konunun başındaki düğmelerle <b>çözümsüz</b> veya <b>çözümlü</b> PDF alabilirsin.</p>
+    <div class="dnmenu noprint" id="dnChips"></div>
+    <div class="tools noprint"><button class="chip" id="dnAll">Tüm çözümleri göster</button></div>
+    <div id="dnList"></div>`;
+  $("#chViews").appendChild(sec);
+  let sel="all", allOpen=false;
+  const draw=()=>{
+    let html="";
+    D.forEach((d,i)=>{
+      if(sel!=="all"&&sel!==String(i)) return;
+      const qs=d.ids.map(id=>byId[id]).filter(Boolean);
+      html+=`<div class="gh dnh">Deneme ${i+1} · ${d.title} · ${qs.length} soru <span class="dnmode"></span></div>
+        <div class="tools noprint"><button class="chip pdf" data-dn="${i}" data-solved="0">📄 PDF · çözümsüz</button><button class="chip pdf" data-dn="${i}" data-solved="1">📄 PDF · çözümlü</button></div>`
+        +qs.map((q,k)=>{ const z=EMAT.dnOzel&&EMAT.dnOzel[q.id]; return sheetHTML(Object.assign({},q,{label:"Soru "+(k+1)},z?{ans:z.s}:{}),"d-"); }).join("");
+    });
+    $("#dnList").innerHTML=html; typeset($("#dnList")); };
+  (()=>{ let h=`<button class="dnrow all on" data-s="all"><span class="dnt">Tüm denemeler</span><span class="dnc">${D.reduce((a,d)=>a+d.ids.length,0)} soru</span></button>`, last="";
+    D.forEach((d,i)=>{ if(d.grp!==last){ last=d.grp; h+=`<div class="dng">${d.grp}</div>`; }
+      h+=`<button class="dnrow" data-s="${i}"><span class="dnt">${d.title.replace(/^Vektör Analizi · /,"")}</span><span class="dnc">${d.ids.length} soru</span></button>`; });
+    $("#dnChips").innerHTML=h; })();
+  $("#dnChips").onclick=e=>{ const b=e.target.closest("[data-s]"); if(!b) return; sel=b.dataset.s; localStorage.setItem("emat-dn-sel",sel);
+    document.querySelectorAll("#dnChips .dnrow").forEach(x=>x.classList.toggle("on",x===b)); draw(); };
+  $("#dnAll").onclick=e=>{ allOpen=!allOpen;
+    document.querySelectorAll("#dnList .sheet").forEach(s=>{ s.classList.toggle("open",allOpen); setSolBtn(s,allOpen); });
+    e.target.textContent=allOpen?"Tüm çözümleri gizle":"Tüm çözümleri göster"; };
+  const printTopic=(i,solved)=>{ sel=String(i); draw();
+    document.body.dataset.print="deneme"; document.body.dataset.solved=solved; sec.classList.add("printing");
+    setPrintName(`Deneme ${+i+1} - ${D[i].title.replace(/^Vektör Analizi · /,"VA ")} - ${+solved?"Çözümlü":"Çözümsüz"}`); window.print(); };
+  $("#dnList").onclick=e=>{
+    const p=e.target.closest("[data-dn]"); if(p){ printTopic(p.dataset.dn,p.dataset.solved); return; }
+    const b=e.target.closest("[data-sol]"); if(b){ const s=b.closest(".sheet"); setSolBtn(s,s.classList.toggle("open")); } };
+  $("#dnList").onchange=e=>{ const k=e.target.closest("[data-q]"); if(!k) return;
+    k.checked?qdone[k.dataset.q]=1:delete qdone[k.dataset.q]; saveQ(); };
+  $("#chNav").insertAdjacentHTML("beforeend",`<div class="branch"><button data-v="deneme" class="bhead">📋 Deneme Sınavları <span class="cnt">${D.reduce((a,d)=>a+d.ids.length,0)} soru</span></button></div>`);
+  draw();
+  /* otomatik PDF üretimi için: index.html#deneme-<konu sırası>-<0 çözümsüz|1 çözümlü> */
+  window.addEventListener("load",()=>{ const m=location.hash.match(/^#deneme-(\d+)-([01])$/); if(!m) return;
+    setTheme("light"); sel=m[1]; draw(); showView("deneme");
+    document.body.dataset.print="deneme"; document.body.dataset.solved=m[2]; sec.classList.add("printing"); });
+})();
+
+/* ===== ÖZET DEFTERİ: her konu (formül + kısa anlatım) ardından kendi yazacağın boş kareli alan ===== */
+(function(){
+  const sec=document.createElement("section"); sec.className="view"; sec.id="v-ozet";
+  sec.innerHTML=`<h1>Özet Defteri</h1>
+    <p class="sub">Her konunun formülleri ve kısa anlatımı üstte; altında <b>kendi notunu yazman için boş kareli alan</b> var. PDF alıp çıktı olarak da kullanabilirsin.</p>
+    <div class="tools noprint">
+      <button class="chip pdf" data-print="ozet" data-solved="0">📄 PDF · özet defteri</button>
+      <span id="ozChips" style="display:contents"></span>
+    </div>
+    <div id="ozList"></div>`;
+  $("#chViews").appendChild(sec);
+  let sel="all", gh=12;
+  const lesson=(c,l)=>{
+    const fig=(EMAT.figs&&EMAT.figs[l.id])||"";
+    return `<section class="ozs">
+     <section class="ls part">
+      <div class="sh2"><span class="tag b">${c.icon} ${c.title}</span><h3>${l.title}</h3></div>
+      <div class="snote">${l.txt?`<p class="lead">${l.txt}</p>`:""}${fig}
+       <div class="frows">${l.rows.map(([a,f])=>`<div class="fl">${a}</div><div class="fb">$$${String(f).replace(/<(?=[A-Za-z!\/])/g,"&lt;")}$$</div>`).join("")}</div>
+      </div>
+     </section>
+     <div class="ozlbl noprint">✍️ Kendi notların</div>
+     <div class="grid ozgrid" style="--h:${gh}"></div>
+    </section>`; };
+  const draw=()=>{
+    const el=$("#ozList");
+    el.innerHTML=CH.filter(c=>sel==="all"||String(c.n)===sel).map(c=>`<h2 class="grph">${c.icon} ${c.title}</h2>`+c.lessons.map(l=>lesson(c,l)).join("")).join("");
+    typeset(el); };
+  $("#ozChips").innerHTML=[["all","Tüm bölümler"],...CH.map(c=>[String(c.n),c.icon+" "+c.title])].map(([k,t])=>`<button class="chip${k==="all"?" on":""}" data-oz="${k}">${t}</button>`).join("");
+  $("#ozChips").onclick=e=>{ const b=e.target.closest("[data-oz]"); if(!b) return; sel=b.dataset.oz;
+    document.querySelectorAll("#ozChips .chip").forEach(x=>x.classList.toggle("on",x===b)); draw(); };
+  $("#chNav").insertAdjacentHTML("beforeend",`<div class="branch"><button data-v="ozet" class="bhead">📝 Özet Defteri <span class="cnt">konu + boş kareli</span></button></div>`);
+  draw();
+})();
+
+/* PDF: tarayıcının yazdır penceresinde "PDF olarak kaydet" seç; yalnızca butonun bulunduğu görünüm yazdırılır */
+document.querySelectorAll(".pdf").forEach(b=>b.onclick=()=>{
+  document.body.dataset.print=b.dataset.print; document.body.dataset.solved=b.dataset.solved;
+  b.closest(".view").classList.add("printing");
+  setPrintName("EMAT - "+b.textContent.replace(/^[^\wÇĞİÖŞÜçğıöşü]+/,"").trim()+(b.dataset.solved==="1"?" - Çözümlü":""));
+  window.print();
+});
+window.addEventListener("afterprint",()=>{ if(window._origTitle){ document.title=window._origTitle; window._origTitle=null; } delete document.body.dataset.print; delete document.body.dataset.solved;
+  document.querySelectorAll(".view.printing").forEach(v=>v.classList.remove("printing")); });
+/* sayfa yenilenince kalınan yeri geri aç: görünüm, deneme konusu ve kaydırma konumu */
+window.addEventListener("scroll",()=>{ if(!/^#(deneme-|ozet-pdf)/.test(location.hash)) sessionStorage.setItem("emat-scroll",String(scrollY)); },{passive:true});
+window.addEventListener("load",()=>{
+  if(/^#(deneme-|ozet-pdf)/.test(location.hash)) return;
+  try{ const v=JSON.parse(localStorage.getItem("emat-view")||"null"); if(!v||!document.getElementById("v-"+v.id)) return;
+    showView(v.id,v.anchor);
+    const s=localStorage.getItem("emat-dn-sel"); if(v.id==="deneme"&&s){ const b=document.querySelector(`#dnChips [data-s="${s}"]`); if(b) b.click(); }
+    const y=+sessionStorage.getItem("emat-scroll")||0; if(y&&!v.anchor) setTimeout(()=>window.scrollTo(0,y),400);
+  }catch(e){} });
+window.addEventListener("load",()=>{ typeset(document.body);
+  if(location.hash==="#ozet-pdf"){ setTheme("light"); document.body.dataset.print="ozet"; document.body.dataset.solved="0"; $("#v-ozet").classList.add("printing"); } });
+</script>
+</body>
+</html>
